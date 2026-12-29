@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.1.3](https://github.com/jwt/ruby-jwe/compare/v1.1.2...v1.1.3) (2026-12-29)
+
+
+### Fixes and enhancements
+
+* Compare the AES-CBC-HMAC tag in constant time (GHSA-v9c6-w32h-97vw) ([@anakinj](https://github.com/anakinj)) ([dd2c68f](https://github.com/jwt/ruby-jwe/commit/dd2c68fd804094dcac6df8f28c06303a0b72beec))
+* Eliminate padding-dependent exception timing channel in RSA1_5 decryption (GHSA-3qfq-vgc6-2rw3) ([@anakinj](https://github.com/anakinj)) ([93f465e](https://github.com/jwt/ruby-jwe/commit/93f465e2961e48f6b27dd259abe6651a43134418))
+* Feed compressed DEF data in bounded input chunks during decompression (GHSA-99j4-8mm4-7qwp) ([@anakinj](https://github.com/anakinj)) ([0f705aa](https://github.com/jwt/ruby-jwe/commit/0f705aa5be333bf778304959fe1fc48d68346b25))
+* Validate exact CEK byte length in AES-GCM and fix dir README example ([#54](https://github.com/jwt/ruby-jwe/issues/54)) ([@anakinj](https://github.com/anakinj)) ([825fb53](https://github.com/jwt/ruby-jwe/commit/825fb53c81d257d1298523bba1337036764aebc2)), refs [#12](https://github.com/jwt/ruby-jwe/issues/12)
+* Validate key compatibility with algorithm before invoking key methods (GHSA-pqqg-j5mq-jqjp) ([@anakinj](https://github.com/anakinj)) ([1fa872b](https://github.com/jwt/ruby-jwe/commit/1fa872bd12ef0e2a87bb823297dcb8e573ee84a1))
+
 ## [v1.1.2](https://github.com/jwt/ruby-jwe/tree/v1.1.2) (2026-11-26)
 
 [Full Changelog](https://github.com/jwt/ruby-jwe/compare/v1.1.1...v1.1.2)
