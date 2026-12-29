@@ -120,6 +120,16 @@ Encryption:
 * A192GCM
 * A256GCM
 
+## Releasing
+
+Releases are made with [release-please](https://github.com/googleapis/release-please). Pull requests are squash merged and their titles must follow [Conventional Commits](https://www.conventionalcommits.org/), because the version and the [CHANGELOG](CHANGELOG.md) are generated from them: `fix` and `perf` lead to a patch release, `feat` to a minor release, and a `!` after the type to a major release.
+
+After each merge to master, a release pull request is opened or updated. Merge it to tag the version, create the GitHub release and publish the gem to RubyGems.
+
+Merged security advisories don't follow the commit format, so they are not picked up. Push an empty commit to master for each one, for example `git commit --allow-empty -m "fix: Limit decompressed content size (GHSA-xxxx-xxxx-xxxx)"`, to trigger the release and add the changelog entry.
+
+If publishing fails, fix the cause and run the **Push Gem** workflow from master with the tag as input. Do not use `rake release`, which publishes from your machine.
+
 ## License
 
 The MIT License
