@@ -23,6 +23,7 @@ jobs:
           days-before-pr-stale: 60
           days-before-pr-close: 14
           stale-pr-label: stale
+          exempt-pr-labels: "autorelease: pending"
           stale-pr-message: >-
             This pull request has had no activity for 60 days, so it has been marked as stale.
             It will be closed in 14 days unless something happens.
