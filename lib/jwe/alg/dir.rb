@@ -7,7 +7,7 @@ module JWE
       attr_accessor :key
 
       def self.valid_key?(key, _operation = nil)
-        key.is_a?(String)
+        key.respond_to?(:to_str)
       end
 
       def initialize(key)

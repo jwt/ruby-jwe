@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require 'delegate'
 require 'jwe/alg/dir'
 require 'jwe/alg/rsa_oaep'
 require 'jwe/alg/rsa15'
@@ -31,6 +32,13 @@ describe JWE::Alg do
 
       encrypted = JWE::Alg.encrypt_cek('RSA-OAEP', proxy, 'random key')
       expect(JWE::Alg.decrypt_cek('RSA-OAEP', proxy, encrypted)).to eq 'random key'
+    end
+
+    it 'accepts string-like keys for symmetric algorithms' do
+      %w[dir A128KW].each do |alg|
+        encrypted = JWE.encrypt('payload', SimpleDelegator.new(shared_secret), alg: alg)
+        expect(JWE.decrypt(encrypted, SimpleDelegator.new(shared_secret))).to eq 'payload'
+      end
     end
 
     it 'rejects a String key for RSA algorithms without leaking the key' do
@@ -207,9 +215,10 @@ describe JWE::Alg::Rsa15 do
       expect(raises).to be_empty
     end
 
-    it 'still supports duck-typed RSA key proxies without a modulus' do
+    it 'still supports duck-typed RSA key proxies' do
       underlying_key = alg.key
       proxy = Object.new
+      proxy.define_singleton_method(:n) { underlying_key.n }
       proxy.define_singleton_method(:private_decrypt) { |data| underlying_key.private_decrypt(data) }
 
       proxy_alg = JWE::Alg::Rsa15.new(proxy)

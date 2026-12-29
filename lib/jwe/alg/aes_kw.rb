@@ -15,7 +15,7 @@ module JWE
       # Class-level key validation for AES Key Wrap algorithms.
       module ClassMethods
         def valid_key?(key, _operation = nil)
-          key.is_a?(String)
+          key.respond_to?(:to_str)
         end
       end
 

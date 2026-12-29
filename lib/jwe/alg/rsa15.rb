@@ -36,7 +36,7 @@ module JWE
         return key.private_decrypt(encrypted_cek) if cek_length.nil?
 
         fallback_cek = SecureRandom.random_bytes(cek_length)
-        return unwrap_constant_time(encrypted_cek, fallback_cek) if key.respond_to?(:n) && key.n
+        return unwrap_constant_time(encrypted_cek, fallback_cek) if key.is_a?(OpenSSL::PKey::RSA)
 
         unwrap_legacy(encrypted_cek, fallback_cek)
       end
