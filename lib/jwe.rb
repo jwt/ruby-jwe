@@ -31,11 +31,12 @@ module JWE
 
       cipher = Enc.for(enc)
       cipher.cek = key if alg == 'dir'
+      encrypted_cek = Alg.encrypt_cek(alg, key, cipher.cek)
 
       json_hdr = header.to_json
       ciphertext = cipher.encrypt(payload, Base64.jwe_encode(json_hdr))
 
-      generate_serialization(json_hdr, Alg.encrypt_cek(alg, key, cipher.cek), ciphertext, cipher)
+      generate_serialization(json_hdr, encrypted_cek, ciphertext, cipher)
     end
 
     def decrypt(payload, key)

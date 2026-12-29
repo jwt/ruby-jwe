@@ -6,15 +6,23 @@ module JWE
     class Dir
       attr_accessor :key
 
+      def self.valid_key?(key, _operation = nil)
+        key.is_a?(String)
+      end
+
       def initialize(key)
         self.key = key
       end
 
       def encrypt(_cek)
+        raise ArgumentError, 'Invalid key type for the specified algorithm' unless self.class.valid_key?(key, :encrypt)
+
         ''
       end
 
       def decrypt(_encrypted_cek)
+        raise ArgumentError, 'Invalid key type for the specified algorithm' unless self.class.valid_key?(key, :decrypt)
+
         key
       end
     end

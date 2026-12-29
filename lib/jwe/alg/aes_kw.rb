@@ -8,12 +8,27 @@ module JWE
     module AesKw
       attr_accessor :key, :iv
 
+      def self.included(base)
+        base.extend(ClassMethods)
+      end
+
+      # Class-level key validation for AES Key Wrap algorithms.
+      module ClassMethods
+        def valid_key?(key, _operation = nil)
+          key.is_a?(String)
+        end
+      end
+
       def initialize(key = nil, iv = "\xA6\xA6\xA6\xA6\xA6\xA6\xA6\xA6")
+        raise ArgumentError, 'Invalid key type for the specified algorithm' unless self.class.valid_key?(key)
+
         self.iv = iv.b
         self.key = key.b
       end
 
       def encrypt(cek)
+        raise ArgumentError, 'Invalid key type for the specified algorithm' unless self.class.valid_key?(key, :encrypt)
+
         a = iv
         r = cek.b.scan(/.{8}/m)
 
@@ -37,6 +52,8 @@ module JWE
       end
 
       def decrypt(encrypted_cek)
+        raise ArgumentError, 'Invalid key type for the specified algorithm' unless self.class.valid_key?(key, :decrypt)
+
         c = encrypted_cek.b.scan(/.{8}/m)
         a, *r = c
 

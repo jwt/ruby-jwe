@@ -18,6 +18,40 @@ describe JWE::Alg do
       expect { JWE::Alg.for('ERSA-4096-MAGIC') }.to raise_error(JWE::NotImplementedError)
     end
   end
+
+  describe 'key validation' do
+    let(:shared_secret) { '0123456789abcdef' }
+    let(:rsa_key) { OpenSSL::PKey::RSA.new File.read("#{File.dirname(__FILE__)}/../keys/rsa.pem") }
+
+    it 'accepts duck-typed RSA key proxies' do
+      underlying_key = rsa_key
+      proxy = Object.new
+      proxy.define_singleton_method(:public_encrypt) { |data, padding| underlying_key.public_encrypt(data, padding) }
+      proxy.define_singleton_method(:private_decrypt) { |data, padding| underlying_key.private_decrypt(data, padding) }
+
+      encrypted = JWE::Alg.encrypt_cek('RSA-OAEP', proxy, 'random key')
+      expect(JWE::Alg.decrypt_cek('RSA-OAEP', proxy, encrypted)).to eq 'random key'
+    end
+
+    it 'rejects a String key for RSA algorithms without leaking the key' do
+      expect { JWE::Alg.decrypt_cek('RSA-OAEP', shared_secret, 'data') }.to raise_error(ArgumentError) do |error|
+        expect(error.message).to_not include(shared_secret)
+      end
+      expect { JWE::Alg::RsaOaep.new(shared_secret).decrypt('data') }.to raise_error(ArgumentError) do |error|
+        expect(error.message).to_not include(shared_secret)
+      end
+      expect { JWE::Alg::Rsa15.new(shared_secret).decrypt('data') }.to raise_error(ArgumentError) do |error|
+        expect(error.message).to_not include(shared_secret)
+      end
+    end
+
+    it 'rejects an RSA key for symmetric algorithms' do
+      expect { JWE::Alg.decrypt_cek('dir', rsa_key, '') }.to raise_error(ArgumentError)
+      expect { JWE::Alg.decrypt_cek('A128KW', rsa_key, '1234567812345678') }.to raise_error(ArgumentError)
+      expect { JWE::Alg::A128kw.new(rsa_key) }.to raise_error(ArgumentError)
+      expect { JWE::Alg::Dir.new(rsa_key).decrypt('') }.to raise_error(ArgumentError)
+    end
+  end
 end
 
 describe JWE::Alg::Dir do

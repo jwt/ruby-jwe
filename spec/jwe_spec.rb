@@ -175,4 +175,41 @@ describe JWE do
     payload = "#{JWE::Base64.jwe_encode(hdr.to_json)}.QY.QY.QY.QY"
     expect { JWE.decrypt(payload, nil, alg: 'dir') }.to raise_error(ArgumentError)
   end
+
+  describe 'when key type does not match alg' do
+    let(:shared_secret) { '0123456789abcdef' }
+
+    rsa_algs = %w[RSA-OAEP RSA1_5]
+    rsa_algs << 'RSA-OAEP-256' if OpenSSL::VERSION >= '3.0'
+
+    rsa_algs.each do |alg_name|
+      it "raises ArgumentError without leaking the key when decrypting #{alg_name} with a String key" do
+        hdr = { alg: alg_name, enc: 'A128GCM' }
+        token = "#{JWE::Base64.jwe_encode(hdr.to_json)}.AAAA.AAAA.AAAA.AAAA"
+
+        expect { JWE.decrypt(token, shared_secret) }.to raise_error(ArgumentError) do |error|
+          expect(error.message).to_not include(shared_secret)
+        end
+      end
+
+      it "raises ArgumentError without leaking the key when encrypting #{alg_name} with a String key" do
+        expect { JWE.encrypt(plaintext, shared_secret, alg: alg_name) }.to raise_error(ArgumentError) do |error|
+          expect(error.message).to_not include(shared_secret)
+        end
+      end
+    end
+
+    %w[dir A128KW A192KW A256KW].each do |alg_name|
+      it "raises ArgumentError when decrypting #{alg_name} with an RSA key" do
+        hdr = { alg: alg_name, enc: 'A128GCM' }
+        token = "#{JWE::Base64.jwe_encode(hdr.to_json)}.AAAA.AAAA.AAAA.AAAA"
+
+        expect { JWE.decrypt(token, rsa_key) }.to raise_error(ArgumentError)
+      end
+
+      it "raises ArgumentError when encrypting #{alg_name} with an RSA key" do
+        expect { JWE.encrypt(plaintext, rsa_key, alg: alg_name) }.to raise_error(ArgumentError)
+      end
+    end
+  end
 end
