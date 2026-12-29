@@ -54,6 +54,7 @@ module JWE
       # Examines every byte, as String#== can return at the first difference.
       def tag_matches?(signature)
         return false if signature.bytesize != tag.bytesize
+        return OpenSSL.fixed_length_secure_compare(signature, tag) if OpenSSL.respond_to?(:fixed_length_secure_compare)
 
         signature.bytes.zip(tag.bytes).reduce(0) { |diff, (a, b)| diff | (a ^ b) }.zero?
       end
