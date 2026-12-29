@@ -143,6 +143,16 @@ gcm.each do |group|
           end
         end
 
+        [0, -1].each do |index|
+          context "when only the byte at index #{index} of the tag differs" do
+            it 'raises an error' do
+              enc = klass.new(key, group[:iv])
+              enc.tag = group[:tag].dup.tap { |tag| tag.setbyte(index, tag.getbyte(index) ^ 1) }
+              expect { enc.decrypt(group[:helloworld], '') }.to raise_error(JWE::InvalidData)
+            end
+          end
+        end
+
         context 'when the tag is not set' do
           it 'raises an error' do
             enc = klass.new(key, group[:iv])

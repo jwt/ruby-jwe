@@ -28,7 +28,7 @@ module JWE
         raise JWE::BadCEK, "The supplied key is invalid. Required length: #{key_length}" if cek.bytesize != key_length
 
         signature = generate_tag(authenticated_data, iv, ciphertext)
-        raise JWE::InvalidData, 'Authentication tag verification failed' if signature != tag
+        raise JWE::InvalidData, 'Authentication tag verification failed' unless tag_matches?(signature)
 
         cipher_round(:decrypt, iv, ciphertext)
       rescue OpenSSL::Cipher::CipherError
@@ -49,6 +49,13 @@ module JWE
         signature = OpenSSL::HMAC.digest(OpenSSL::Digest.new(hash_name), mac_key, to_sign)
 
         signature[0...mac_key.length]
+      end
+
+      # Examines every byte, as String#== can return at the first difference.
+      def tag_matches?(signature)
+        return false if signature.bytesize != tag.bytesize
+
+        signature.bytes.zip(tag.bytes).reduce(0) { |diff, (a, b)| diff | (a ^ b) }.zero?
       end
 
       def iv
