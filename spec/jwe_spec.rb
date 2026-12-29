@@ -65,12 +65,42 @@ describe JWE do
   end
 
   describe 'when using dir alg method' do
-    it 'roundtrips' do
+    it 'roundtrips with the default enc' do
       aes_password = SecureRandom.random_bytes(16)
       encrypted = JWE.encrypt(plaintext, aes_password, alg: 'dir')
       result = JWE.decrypt(encrypted, aes_password)
 
       expect(result).to eq plaintext
+    end
+
+    {
+      'A128GCM' => 16,
+      'A192GCM' => 24,
+      'A256GCM' => 32,
+      'A128CBC-HS256' => 32,
+      'A192CBC-HS384' => 48,
+      'A256CBC-HS512' => 64
+    }.each do |enc_name, key_length|
+      it "roundtrips with #{enc_name} using a #{key_length}-byte key" do
+        aes_password = SecureRandom.random_bytes(key_length)
+        encrypted = JWE.encrypt(plaintext, aes_password, alg: 'dir', enc: enc_name)
+        result = JWE.decrypt(encrypted, aes_password)
+
+        expect(result).to eq plaintext
+      end
+    end
+
+    it 'raises JWE::BadCEK when encrypting with a key of the wrong length' do
+      oversized_key = SecureRandom.random_bytes(32)
+      expect { JWE.encrypt(plaintext, oversized_key, alg: 'dir') }.to raise_error(JWE::BadCEK)
+    end
+
+    it 'raises JWE::BadCEK when decrypting with a key of the wrong length' do
+      aes_password = SecureRandom.random_bytes(16)
+      encrypted = JWE.encrypt(plaintext, aes_password, alg: 'dir')
+      oversized_key = SecureRandom.random_bytes(32)
+
+      expect { JWE.decrypt(encrypted, oversized_key) }.to raise_error(JWE::BadCEK)
     end
   end
 

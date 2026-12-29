@@ -42,12 +42,12 @@ plaintext = JWE.decrypt(encrypted, key)
 puts plaintext #"The quick brown fox jumps over the lazy dog."
 ```
 
-This example uses the 'dir' alg method. It requires an encryption key of the correct size for the enc method
+This example uses the 'dir' alg method. It requires an encryption key of the exact byte length for the enc method (16 bytes for the default A128GCM, 24 for A192GCM, 32 for A256GCM or A128CBC-HS256, 48 for A192CBC-HS384, 64 for A256CBC-HS512).
 
 ```ruby
 require 'jwe'
 
-key = SecureRandom.random_bytes(32)
+key = SecureRandom.random_bytes(16)
 payload = "The quick brown fox jumps over the lazy dog."
 
 encrypted = JWE.encrypt(payload, key, alg: 'dir')

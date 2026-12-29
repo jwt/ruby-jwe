@@ -14,7 +14,7 @@ module JWE
       end
 
       def encrypt(cleartext, authenticated_data)
-        raise JWE::BadCEK.new("The supplied key is invalid. Required length: #{key_length}") if cek.length != key_length
+        raise JWE::BadCEK.new("The supplied key is invalid. Required length: #{key_length}") if cek.bytesize != key_length
 
         ciphertext = cipher_round(:encrypt, iv, cleartext)
 
@@ -25,7 +25,7 @@ module JWE
       end
 
       def decrypt(ciphertext, authenticated_data)
-        raise JWE::BadCEK, "The supplied key is invalid. Required length: #{key_length}" if cek.length != key_length
+        raise JWE::BadCEK, "The supplied key is invalid. Required length: #{key_length}" if cek.bytesize != key_length
 
         signature = generate_tag(authenticated_data, iv, ciphertext)
         raise JWE::InvalidData, 'Authentication tag verification failed' if signature != tag
@@ -60,11 +60,11 @@ module JWE
       end
 
       def mac_key
-        cek[0...(key_length / 2)]
+        cek.b[0...(key_length / 2)]
       end
 
       def enc_key
-        cek[(key_length / 2)..-1]
+        cek.b[(key_length / 2)..-1]
       end
 
       def cipher
