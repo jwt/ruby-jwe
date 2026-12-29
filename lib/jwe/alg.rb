@@ -18,24 +18,13 @@ module JWE
     end
 
     def self.encrypt_cek(alg, key, cek)
-      klass = self.for(alg)
-      validate_key!(klass, key, :encrypt)
-      klass.new(key).encrypt(cek)
+      self.for(alg).new(key).encrypt(cek)
     end
 
     def self.decrypt_cek(alg, key, encrypted_cek, cek_length: nil)
-      klass = self.for(alg)
-      validate_key!(klass, key, :decrypt)
-      algorithm = klass.new(key)
+      algorithm = self.for(alg).new(key)
       algorithm.cek_length = cek_length if cek_length && algorithm.respond_to?(:cek_length=)
       algorithm.decrypt(encrypted_cek)
-    end
-
-    def self.validate_key!(klass, key, operation)
-      return unless klass.respond_to?(:valid_key?)
-      return if klass.valid_key?(key, operation)
-
-      raise ArgumentError, 'Invalid key type for the specified algorithm'
     end
   end
 end
