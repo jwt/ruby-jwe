@@ -14,7 +14,7 @@ module JWE
       end
 
       def encrypt(cleartext, authenticated_data)
-        raise JWE::BadCEK, "The supplied key is too short. Required length: #{key_length}" if cek.length < key_length
+        raise JWE::BadCEK, "The supplied key is invalid. Required length: #{key_length}" if cek.bytesize != key_length
 
         setup_cipher(:encrypt, authenticated_data)
         ciphertext = cipher.update(cleartext) + cipher.final
@@ -24,7 +24,7 @@ module JWE
       end
 
       def decrypt(ciphertext, authenticated_data)
-        raise JWE::BadCEK, "The supplied key is too short. Required length: #{key_length}" if cek.length < key_length
+        raise JWE::BadCEK, "The supplied key is invalid. Required length: #{key_length}" if cek.bytesize != key_length
 
         setup_cipher(:decrypt, authenticated_data)
         cipher.update(ciphertext) + cipher.final

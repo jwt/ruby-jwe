@@ -78,8 +78,18 @@ gcm.each do |group|
 
     describe '#encrypt' do
       context 'when an invalid key is used' do
-        it 'raises an error' do
+        it 'raises an error when key is too short' do
           enc = klass.new('small')
+          expect { enc.encrypt('plain', 'auth') }.to raise_error(JWE::BadCEK)
+        end
+
+        it 'raises an error when key is too long' do
+          enc = klass.new('a' * (group[:keylen] + 1))
+          expect { enc.encrypt('plain', 'auth') }.to raise_error(JWE::BadCEK)
+        end
+
+        it 'raises an error when multibyte key exceeds byte length' do
+          enc = klass.new('é' * group[:keylen])
           expect { enc.encrypt('plain', 'auth') }.to raise_error(JWE::BadCEK)
         end
       end
@@ -100,8 +110,18 @@ gcm.each do |group|
 
     describe '#decrypt' do
       context 'when an invalid key is used' do
-        it 'raises an error' do
+        it 'raises an error when key is too short' do
           enc = klass.new('small')
+          expect { enc.decrypt('plain', 'auth') }.to raise_error(JWE::BadCEK)
+        end
+
+        it 'raises an error when key is too long' do
+          enc = klass.new('a' * (group[:keylen] + 1))
+          expect { enc.decrypt('plain', 'auth') }.to raise_error(JWE::BadCEK)
+        end
+
+        it 'raises an error when multibyte key exceeds byte length' do
+          enc = klass.new('é' * group[:keylen])
           expect { enc.decrypt('plain', 'auth') }.to raise_error(JWE::BadCEK)
         end
       end
@@ -213,6 +233,13 @@ gcm.each do |group|
     describe 'full roundtrip' do
       it 'decrypts the ciphertext to the original plaintext' do
         enc = klass.new
+        ciphertext = enc.encrypt(plaintext, '')
+        expect(enc.decrypt(ciphertext, '')).to eq plaintext
+      end
+
+      it 'decrypts with a multibyte key matching the required byte length' do
+        multibyte_key = 'é' * (group[:keylen] / 2)
+        enc = klass.new(multibyte_key)
         ciphertext = enc.encrypt(plaintext, '')
         expect(enc.decrypt(ciphertext, '')).to eq plaintext
       end
